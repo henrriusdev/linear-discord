@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear to Discord Bridge</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --accent-2: #0ea5e9;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.25), transparent 35%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.18), transparent 30%),
+        linear-gradient(180deg, #0b1020 0%, #060913 100%);
+      color: var(--text);
+      padding: 32px 16px 40px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero,
+    .card {
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(2, 6, 23, 0.35);
+    }
+
+    .hero {
+      padding: 28px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.14);
+      color: #d8b4fe;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p,
+    .card p,
+    .card li {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    input,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 16px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(14, 165, 233, 0.75);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    textarea {
+      min-height: 122px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      min-height: 1.25rem;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status.ok {
+      color: #86efac;
+    }
+
+    .status.error {
+      color: #fca5a5;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    ul,
+    ol {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    li+li {
+      margin-top: 8px;
+    }
+
+    @media (max-width: 820px) {
+
+      .grid,
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero,
+      .card {
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge"><a href="https://github.com/henrriusdev" target="_blank">HenrriusDev</a></span>
+      <h1>Linear to Discord.</h1>
+      <p>Generate a webhook URL that carries the configuration inside the request. The endpoint re-sends issues, state changes, and comments to Discord.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <form id="builder">
+          <label>
+            Discord webhook URL
+            <input id="discordWebhookUrl" name="discordWebhookUrl" type="url"
+              placeholder="https://discord.com/api/webhooks/123/abc" required>
+          </label>
+
+          <label>
+            Linear API token
+            <input id="linearToken" name="linearToken" type="password" placeholder="Linear API token" autocomplete="off" required>
+          </label>
+
+          <div class="actions">
+            <button type="submit">Copy webhook URL</button>
+          </div>
+
+          <div id="status" class="status" aria-live="polite"></div>
+
+          <label>
+            Linear webhook endpoint
+            <textarea id="generatedUrl" readonly placeholder="The generated URL appears here"></textarea>
+          </label>
+
+          <p class="note">Treat the resulting URL as a secret: it contains the Discord webhook and the Linear API token.
+          </p>
+        </form>
+      </div>
+
+      <aside class="card">
+        <p style="margin-top: 18px;"><strong>Usage</strong></p>
+        <ul>
+          <li>Open this page.</li>
+          <li>Paste your Discord webhook URL and your Linear API token.</li>
+          <li>Generate the URL and use it as the endpoint in Linear.</li>
+        </ul>
+
+        <p class="small" style="margin-top: 18px;">The actual endpoint lives at <code>/api/webhook</code>. The browser only
+          uses this page to build the final URL.</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('builder');
+      var discordInput = document.getElementById('discordWebhookUrl');
+      var tokenInput = document.getElementById('linearToken');
+      var generated = document.getElementById('generatedUrl');
+      var status = document.getElementById('status');
+
+      function setStatus(message, kind) {
+        status.className = 'status' + (kind ? ' ' + kind : '');
+        status.textContent = message || '';
+      }
+
+      function parseDiscordWebhook(raw) {
+        var input = String(raw || '').trim();
+        if (!input) {
+          throw new Error('Paste a Discord webhook URL.');
+        }
+
+        var url;
+        try {
+          url = new URL(input);
+        } catch (err) {
+          throw new Error('The Discord webhook URL is invalid.');
+        }
+
+        var host = url.hostname.toLowerCase();
+        if (host !== 'discord.com' && host !== 'discordapp.com' && host.slice(-13) !== '.discord.com') {
+          throw new Error('The URL must point to Discord.');
+        }
+
+        var parts = url.pathname.split('/').filter(Boolean);
+        if (parts.length < 4 || parts[0] !== 'api' || parts[1] !== 'webhooks') {
+          throw new Error('The URL must look like /api/webhooks/<id>/<token>.');
+        }
+
+        return {
+          id: parts[2],
+          token: parts[3]
+        };
+      }
+
+      function buildGeneratedUrl() {
+        var discord = parseDiscordWebhook(discordInput.value);
+        var token = String(tokenInput.value || '').trim();
+        if (!token) {
+          throw new Error('Missing the Linear API token.');
+        }
+
+        var endpoint = new URL('/api/webhook', window.location.origin);
+        endpoint.searchParams.set('webhookId', discord.id);
+        endpoint.searchParams.set('webhookToken', discord.token);
+        endpoint.searchParams.set('linearToken', token);
+
+        return endpoint.toString();
+      }
+
+      function buildAndCopyUrl() {
+        try {
+          var url = buildGeneratedUrl();
+          generated.value = url;
+          navigator.clipboard.writeText(url).then(function () {
+            setStatus('Webhook URL copied to clipboard.', 'ok');
+          }).catch(function () {
+            setStatus('Copy failed. The URL is shown below.', 'error');
+          });
+        } catch (err) {
+          generated.value = '';
+          setStatus(err.message || 'Failed to generate the URL.', 'error');
+        }
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        buildAndCopyUrl();
+      });
+
+      discordInput.addEventListener('input', function () {
+        generated.value = '';
+        setStatus('');
+      });
+      tokenInput.addEventListener('input', function () {
+        generated.value = '';
+        setStatus('');
+      });
+    })();
+  </script>
+</body>
+
+</html>
